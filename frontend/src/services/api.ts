@@ -37,7 +37,11 @@ export function extractErrorMessage(err: any): string {
     return 'Backend API URL (VITE_API_URL) is not configured in Vercel Environment Variables. Set VITE_API_URL to your Render/Railway backend URL and redeploy.';
   }
   if (err?.code === 'ERR_NETWORK' || err?.message === 'Network Error') {
-    return 'Cannot reach the backend API server. Make sure the FastAPI backend is running on http://127.0.0.1:8000.';
+    const target = API_BASE || 'http://127.0.0.1:8000';
+    if (API_BASE) {
+      return `Cannot reach the backend API at ${target}. Check that the Render/Railway server is awake, the URL is correct, and CORS_ORIGINS includes ${window.location.origin}.`;
+    }
+    return `Cannot reach the backend API server. Make sure the FastAPI backend is running on ${target}.`;
   }
   if (err?.message) return String(err.message);
   return 'An unexpected error occurred. Please try again.';
