@@ -15,7 +15,17 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
-    chunkSizeWarningLimit: 1200,
+    chunkSizeWarningLimit: 1000,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          'icons-vendor': ['lucide-react'],
+          'pdfjs-vendor': ['pdfjs-dist'],
+          'http-vendor': ['axios'],
+        },
+      },
+    },
   },
   test: {
     globals: true,

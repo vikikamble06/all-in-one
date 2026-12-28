@@ -1,7 +1,7 @@
 import axios from 'axios';
 import type { JobCreatedResponse, JobResponse, PdfInspectResponse, PublicConfig, UserProfile } from '../types';
 
-const API_BASE = import.meta.env.VITE_API_URL || '';
+const API_BASE = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
 
 function getOrCreateSessionToken(): string {
   const key = 'pdfmp_session_token';
@@ -32,6 +32,9 @@ export function extractErrorMessage(err: any): string {
   if (err?.response?.data?.detail) {
     const d = err.response.data.detail;
     return typeof d === 'string' ? d : JSON.stringify(d);
+  }
+  if (err?.response?.status === 405 && !API_BASE && typeof window !== 'undefined' && window.location.hostname !== 'localhost') {
+    return 'Backend API URL (VITE_API_URL) is not configured in Vercel Environment Variables. Set VITE_API_URL to your Render/Railway backend URL and redeploy.';
   }
   if (err?.code === 'ERR_NETWORK' || err?.message === 'Network Error') {
     return 'Cannot reach the backend API server. Make sure the FastAPI backend is running on http://127.0.0.1:8000.';
